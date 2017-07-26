@@ -1,0 +1,76 @@
+# Welcome to the CHPC _de novo_ transcriptome assembly wiki!
+Welcome to the _de novo_ assembly CHPC training session. Today we will learn how to perform _de novo_ transcriptome assembly on the CHPC. I will show you how to perform _de novo_ transcriptome assemblies using Trinity, SOAPdenovo-Trans and Velvet/Oases.
+
+Today's training is based on the RNASeq Trinity and Tuxedo Workshop (https://github.com/trinityrnaseq/RNASeq_Trinity_Tuxedo_Workshop/wiki) presented by Brian Haas. The data used in this training session were generated generated as part of previous publications by the Broad Institute ( Rhind et al. and Grabherr et al. ).
+
+
+# Data
+The RNA-Seq data we are going to use today consists of paired-end 76 base strand-specific Illumina RNA-Seq reads corresponding to Schizosaccharoymyces pombe (fission yeast) being grown under 4 different conditions: logarithmic growth (Sp_log), plateau phase (Sp_plat), heat shock (Sp_hs), and diauxic shift (Sp_ds). 
+
+There are 'left' and 'right' FASTQ formatted Illlumina read files for each of the four samples. All RNA-Seq data sets can be found in the RNASEQ_data/ subdirectory.
+
+
+# Software
+We will construct a transcriptome for Schizosaccharoymyces pombe (fission yeast) using 3 de novo transcriptome assemblers:
+* Trinity
+* SOAPdenovo-Trans
+* Velvet/Oases
+
+Trinity and Velvet/Oases is already available on the CHPC and can be used by adding the modules to your job submission script.
+
+Trinity can be added by the following code:
+
+    module add chpc/BIOMODULES
+    module add trinity/2.4.0`
+
+
+Velvet/Oases can be added by the following code:
+
+    module add chpc/BIOMODULES
+    module add velvet/1.2.10
+    module add oases/0.2.8
+
+
+SOAPdenovo-Trans is currently not available as a module, so you have to download the program and add it to your path. SOAPdenovo-Trans can be downloaded at: https://downloads.sourceforge.net/project/soapdenovotrans/SOAPdenovo-Trans/bin/v1.03/SOAPdenovo-Trans-bin-v1.03.tar.gz. Extract SOAPdenovo-Trans-bin-v1.03.tar.gz in your ~/local/ directory. SOAPdenovo-Trans can then be added to your path for easier execution of the program: 
+
+    export PATH=$PATH:~/local/SOAPdenovo-Trans-bin-v1.03/
+
+
+# De novo assembly of reads
+To generate a reference assembly that we can later use for analyzing differential expression, we'll combine the read data sets for the different conditions together into a single target for assembly. We do this by concatenating the reads into 'left.fq' and 'right.fq' files which we will then give to the three assembler for _de novo_ assembly. Note that this is a small dataset. According to the RNASeq workshop, this run with Trinity should take 10 to 15 minutes. A typical Trinity job requires ~1 hour and ~1G RAM per ~1 million PE reads, so you'd normally run it on a high-memory machine and let it churn for hours or days. Oases requires large amounts of memory, so it might not work on low memory machines SOAPdenovo-Trans has the lightest resource footprint and has the fastest runtime.
+
+## Assembly using Trinity
+Trinity is a single k-mer assembler and is therefore limited to using k-mer values of 25. However, recent updates to the program allows the user to define a k-mer size of up to 31. However, for the purposes of this tutorial, we will only construct a Trinity assembly with a k-mer size of 25.
+
+    Trinity --seqType fq --max_memory 120G --left "${left}" --right "${right}" --SS_lib_type FR --CPU 24 --no_normalize_reads --min_contig_length 200 --output trinity/ --bypass_java_version_check
+
+## Assembly using SOAPdenovo-Trans
+SOAPdenovo-Trans is a multiple k-mer assembler. We will use a k-mer range of 21 to 75 with steps of 6. After each k-mer assembly is complete, we will concatenate these assemblies and cluster all contigs into loci. This is useful to capture transcripts constructed with both large and small k-mer sizes.
+
+    for k in {21..75..6}; do mkdir soap_${k}; done
+    for i in {21..75..6}; do SOAPdenovo-Trans-127mer all -s config.txt -o soap_${i}/transcripts -R -S -K $i -p 24; done
+
+SOAPdenovo-Trans requires a config file containing the library information. So we create this file and call it config.txt which we give to the command.
+
+    max_rd_len=76
+    [LIB]
+    avg_ins=150
+    reverse_seq=0
+    #in which part(s) the reads are used
+    asm_flags=3
+    #minimum aligned length to contigs for a reliable read location (at least 32 for short insert size)
+    map_len=32
+    #fastq file for read 1
+    q1=~/lustre/RNASeq_Trinity_Tuxedo_Workshop/RNASEQ_data/left.fq
+    #fastq file for read 2 always follows fastq file for read 1
+    q2=~/lustre/RNASeq_Trinity_Tuxedo_Workshop/RNASEQ_data/right.fq
+
+## Assembly using Oases
+Oases is a multiple k-mer assembler. We will use a k-mer range of 21 to 75 with steps of 6. After each k-mer assembly is complete, we will concatenate these assemblies and cluster all contigs into loci. This is useful to capture transcripts constructed with both large and small k-mer sizes.
+
+    velveth oases 21,75,6 -fastq -shortPaired -strand_specific -separate "${left}" "${right}"
+    for i in oases_*; do velvetg $i -read_trkg yes; done
+    for i in oases_*; do oases $i -min_trans_lgth 200; done
+
+## Combining all assemblies
+Since each assembler constructs contigs differently, you might want to capture the best contigs from each of the three assemblers. Therefore, we will use the same method as with the multiple k-mer assemblers to concatenate the individual single k-mer assemblies from each of the three assemblers and retain the best transcripts per locus. 
