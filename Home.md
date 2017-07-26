@@ -92,6 +92,6 @@ Next we are going to use the tr2aacds script to cluster the contigs based on the
 
 The script will create multiple files in the okayset directory, the file we are interested in is the all.okay.fasta. This contains the best contig per locus from all assemblies and in considered the primary transcript set.
 
-#What next
+# What next
 The last step of transcriptome assembly is to assess your assembly in order to determine if you constructed a high quality assembly which can be used in downstream analyses. You can assess your assembly based on a variety of assessment metrics that involves assessing the contiguity, accuracy and completeness of the assembly. However, due to time constraints we will end our tutorial session here for today.
 
