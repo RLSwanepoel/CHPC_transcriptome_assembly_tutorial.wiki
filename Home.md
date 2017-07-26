@@ -82,4 +82,15 @@ Again, as with SOAPdenovo-Trans, we can concatenate the Oases assemblies into a 
 Since each assembler constructs contigs differently, you might want to capture the best contigs from each of the three assemblers. Therefore, we will use the same method as with the multiple k-mer assemblers to concatenate the individual single k-mer assemblies from each of the three assemblers and retain the best transcripts per locus.
 
 In the folder, I included some scripts written by Don Gilbert at Indiana University (http://arthropods.eugenes.org/EvidentialGene/about/EvidentialGene_trassembly_pipe.html). We will use the trformat.pl script to concatenate our assemblies. This script takes all of the assemblies, concatenates them and gives each contig a unique identifier. The script is located in the evigene/scripts/rnaseq/ subdirectory and can be run as follows:
-    perl evigene/scripts/rnaseq/trformat.pl -MINTR=180 -format=Trinity
+
+    perl evigene/scripts/rnaseq/trformat.pl -MINTR=180 -input <trinity_assembly.fasta> <soap_assemblies.fasta> <oases_assemblies.fasta> > all.fasta
+
+Next we are going to use the tr2aacds script to cluster the contigs based on their similarities. This script is located in the evigene/scripts/prot/ subdirectory and can be run as follows: 
+
+    perl evigene/scripts/prot/tr2aacds.pl -MINCDS=90 -NCPU=24 -MAXMEM=10000 -tidyup -mrnaseq all.fasta
+
+The script will create multiple files in the okayset directory, the file we are interested in is the all.okay.fasta. This contains the best contig per locus from all assemblies and in considered the primary transcript set.
+
+#What next
+The last step of transcriptome assembly is to assess your assembly in order to determine if you constructed a high quality assembly which can be used in downstream analyses. You can assess your assembly based on a variety of assessment metrics that involves assessing the contiguity, accuracy and completeness of the assembly. However, due to time constraints we will end our tutorial session here for today.
+
