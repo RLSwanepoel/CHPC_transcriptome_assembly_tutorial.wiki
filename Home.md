@@ -81,7 +81,8 @@ Again, as with SOAPdenovo-Trans, we can concatenate the Oases assemblies into a 
 ## Combining all assemblies
 Since each assembler constructs contigs differently, you might want to capture the best contigs from each of the three assemblers. Therefore, we will use the same method as with the multiple k-mer assemblers to concatenate the individual single k-mer assemblies from each of the three assemblers and retain the best transcripts per locus.
 
-In the folder, I included some scripts written by Don Gilbert at Indiana University (http://arthropods.eugenes.org/EvidentialGene/about/EvidentialGene_trassembly_pipe.html). We will use the trformat.pl script to concatenate our assemblies. This script takes all of the assemblies, concatenates them and gives each contig a unique identifier. The script is located in the evigene/scripts/rnaseq/ subdirectory and can be run as follows:
+In the folder, I included some scripts written by Don Gilbert at Indiana University (http://arthropods.eugenes.org/EvidentialGene/about/EvidentialGene_trassembly_pipe.html). Remember to use an interactive session on the CHPC to run these scripts.
+We will use the trformat.pl script to concatenate our assemblies. This script takes all of the assemblies, concatenates them and gives each contig a unique identifier. The script is located in the evigene/scripts/rnaseq/ subdirectory and can be run as follows:
 
     perl evigene/scripts/rnaseq/trformat.pl -MINTR=180 -input <trinity_assembly.fasta> <soap_assemblies.fasta> <oases_assemblies.fasta> > all.fasta
 
