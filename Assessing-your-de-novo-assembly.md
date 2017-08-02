@@ -40,12 +40,11 @@ We can assess the recovery of UCOs using the BUSCO package (Simão et al., 2015
 
 Additionally, we can also count the number of reconstructed full-length or near full-length transcripts with BLAST hits to a reference transcript set. 
 
-First we make a BLAST database of a reference protein set and perform the BLAST as follows;
+Luckily the CHPC already has some reference databases we can use. These are located in the /mnt/lustre/bsp/NCBI/BLAST directory.
+We then perform the BLAST against the swissprot database:
 
-    makeblastdb -in uniprot_sprot.fasta -dbtype prot
-
-    blastx -query Trinity.fasta -db uniprot_sprot.fasta -out blastx.outfmt6 -evalue 1e-20 -num_threads 24 -max_target_seqs 1 -outfmt 6
+    blastx -query Trinity.fasta -db /mnt/lustre/bsp/NCBI/BLAST/swissprot -out blastx.outfmt6 -evalue 1e-20 -num_threads 24 -max_target_seqs 1 -outfmt 6
 
 Lastly, we assess the number of near full-length transctipt hits.
 
-    $TRINITY_HOME/util/analyze_blastPlus_topHit_coverage.pl blastx.outfmt6 Trinity.fasta uniprot_sprot.fasta
+    $TRINITY_HOME/util/analyze_blastPlus_topHit_coverage.pl blastx.outfmt6 Trinity.fasta /mnt/lustre/bsp/NCBI/BLAST/swissprot.fasta
