@@ -46,6 +46,29 @@ A typical Trinity command is as follows:
 
     Trinity --seqType fq --max_memory 120G --left left.fq --right right.fq --SS_lib_type FR --CPU 24 --no_normalize_reads --min_contig_length 200 --output trinity/ --bypass_java_version_check
 
+The script we used to run Trinity
+
+    #!/bin/bash
+
+    #PBS -l walltime=10:30:02
+    #PBS -q smp
+    #PBS -l select=1:ncpus=24
+    #PBS -N trinity
+    #PBS -o trinity_out
+    #PBS -e trinity_err
+    #PBS -M your.own@email.com
+    #PBS -P <your project code>
+
+    module add chpc/BIOMODULES
+    module add trinity/2.4.0
+
+    cd $PBS_O_WORKDIR
+
+    left="/home/rswanepoel/lustre/training/riaan/CHPC_transcriptome_assembly_tutorial/RNASEQ_data/left.fq"
+    right="/home/rswanepoel/lustre/training/riaan/CHPC_transcriptome_assembly_tutorial/RNASEQ_data/right.fq"
+
+    Trinity --seqType fq --max_memory 120G --left ${left} --right ${right} --SS_lib_type FR --CPU 24 --no_normalize_reads --min_contig_length 200 --output trinity/ --bypass_java_version_check
+
 ## Assembly using SOAPdenovo-Trans
 SOAPdenovo-Trans is a multiple k-mer assembler. We will use a k-mer range of 21 to 75 with steps of 6. This can be done using a for loop to iterate through a range of k-mers and perform an assembly using each k-mer size. 
 
