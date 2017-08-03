@@ -3,7 +3,7 @@ In today's training session, we will continue with the Trinity assembly construc
 
 Once our assembly is complete, we want to know how 'good' it is. Assessment metrics generally fall into three categories, assessment of the contiguity, accuracy and completeness. We can assess the quality of our assemblies by:
 
-* Computing the E90N50 transcript contig length - the contig N50 value based on the set of transcripts representing 90% of the expression data.
+* Computing the transcript contig length metrics
 * Examining the RNA-Seq read representation of the assembly. Ideally, at least ~80% of your input RNA-Seq reads are represented by your transcriptome assembly. The remaining unassembled reads likely corresponds to lowly expressed transcripts with insufficient coverage to enable assembly, or are low quality or aberrant reads.
 * Using BUSCO to explore completeness according to conserved ortholog content.
 * Examining the representation of full-length reconstructed protein-coding genes, by searching the assembled transcripts against a database of known protein sequences.
@@ -36,7 +36,7 @@ The completeness of an assembly is defined as the percentage of reference transc
 
 We can assess the recovery of UCOs using the BUSCO package (Simão et al., 2015):
 
-    python BUSCO.py -i Trinity.fasta -o Trinity -l /mnt/lustre/bsp/busco/saccharomyceta_odb9/ -m tran -c 24
+    python3 BUSCO.py -i Trinity.fasta -o Trinity -l /mnt/lustre/bsp/busco/saccharomyceta_odb9/ -m tran -c 24
 
 Additionally, we can also count the number of reconstructed full-length or near full-length transcripts with BLAST hits to a reference transcript set. 
 
